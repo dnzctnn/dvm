@@ -44,22 +44,22 @@ nav button{background:none}nav button.on{background:var(--ink);color:var(--card)
 #toast[hidden]{display:none}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days input{text-align:center;padding:10px 0}
 button{transition:transform .12s,background-color .25s,color .25s}button:active{transform:scale(.95)}
-.in>*{animation:up .35s cubic-bezier(.22,1,.36,1) both}.in>:nth-child(3){animation-delay:.04s}.in>:nth-child(n+4){animation-delay:.08s}
-.in .bar i{animation:grow .65s .12s ease both;transform-origin:left}
-.slide-next{animation:slideFromRight .28s cubic-bezier(.22,1,.36,1) both}
-.slide-prev{animation:slideFromLeft .28s cubic-bezier(.22,1,.36,1) both}
-.slide-next .bar i,.slide-prev .bar i{animation:grow .6s .1s ease both;transform-origin:left}
-.cal-next{animation:calFromRight .24s cubic-bezier(.22,1,.36,1) both}
-.cal-prev{animation:calFromLeft .24s cubic-bezier(.22,1,.36,1) both}
-.pop{animation:pop .4s ease}
+.in>*{animation:up .28s cubic-bezier(.22,1,.36,1) both}.in>:nth-child(3){animation-delay:.03s}.in>:nth-child(n+4){animation-delay:.06s}
+.in .bar i{animation:grow .5s .08s ease both;transform-origin:left}
+.slide-next{animation:slideFromRight .24s cubic-bezier(.22,1,.36,1) both}
+.slide-prev{animation:slideFromLeft .24s cubic-bezier(.22,1,.36,1) both}
+.slide-next .bar i,.slide-prev .bar i{animation:grow .5s .08s ease both;transform-origin:left}
+.cal-next{animation:calFromRight .22s cubic-bezier(.22,1,.36,1) both}
+.cal-prev{animation:calFromLeft .22s cubic-bezier(.22,1,.36,1) both}
+.pop{animation:pop .35s ease}
 #toast{animation:up .25s ease}
 #toast.out{animation:down .25s ease forwards;pointer-events:none}
-@keyframes slideFromRight{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
-@keyframes slideFromLeft{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
-@keyframes calFromRight{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-@keyframes calFromLeft{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes slideFromRight{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes slideFromLeft{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes calFromRight{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes calFromLeft{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 @keyframes down{to{opacity:0;transform:translateY(16px)}}
-@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes pop{50%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -210,14 +210,14 @@ function onMove(e){if(!sx||onCal||!TABS.includes(view))return;const x=e.touches[
  $('#app').style.transform=`translateX(${dx}px)`;if(gh)gh.style.transform=`translateX(${dx+dir*innerWidth}px)`;lit(gh&&Math.abs(dx)>70?TABS[TABS.indexOf(view)+dir]:view)}
 function release(cancel){if(!sx)return;sx=0;if(drag&&dir)settle(!cancel&&!!gh&&(Math.abs(dx)>70||Math.abs(dx)>25&&Date.now()-t0<250),dx)}
 function onEnd(e){if(sx&&onCal){const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;sx=0;if(Math.abs(x)>=60&&Math.abs(x)>=Math.abs(y)*1.5){calAnim=x<0?'next':'prev';month.setMonth(month.getMonth()+(x<0?1:-1));render()}return}release()}
-document.addEventListener('click',e=>{const b=e.target.closest('nav [data-v]');if(!b||!TABS.includes(view))return;e.stopPropagation();const d=TABS.indexOf(b.dataset.v)-TABS.indexOf(view);if(!d)return;if(done){done();document.querySelector('nav [data-v="'+b.dataset.v+'"]').click();return}
- prepare(Math.sign(d));if(Math.abs(d)>1){drop();dir=Math.sign(d);gh=snap(b.dataset.v)}
- const j=b.dataset.v,app=$('#app'),w=innerWidth;busy=true;lit(j);
- app.style.willChange='transform';if(gh)gh.style.willChange='transform';
- requestAnimationFrame(()=>{
-  const a=anim(app,0,-dir*w);if(gh)anim(gh,dir*w,0);
-  done=a.onfinish=()=>{done=a.onfinish=null;app.style.willChange='';view=j;cur=sel=null;last=view+cur;navAnim='';scrollTo(0,0);syncHistory();render();a.cancel();drop();busy=false}
- })},true);
+document.addEventListener('click',e=>{const b=e.target.closest('nav [data-v]');if(!b||!TABS.includes(view))return;e.stopPropagation();const target=b.dataset.v,d=TABS.indexOf(target)-TABS.indexOf(view);if(!d)return;if(done){done();return}
+ const app=$('#app');
+ navAnim=d>0?'next':'prev';
+ view=target;cur=sel=null;
+ lit(target);
+ scrollTo(0,0);
+ syncHistory();
+ requestAnimationFrame(()=>render())},true);
 try{const t=localStorage.getItem(KEY+'t');if(t)document.documentElement.dataset.theme=t}catch(e){}
 applyTheme();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
