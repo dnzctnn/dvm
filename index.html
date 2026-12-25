@@ -181,17 +181,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  render()});
 let sx=0,sy=0,dx=0,drag=null,onCal=false,busy=false,gh=null,dir=0,t0=0,done=null;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const anim=(el,from,to)=>el.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],{duration:still?0:320,easing:'cubic-bezier(.25,.9,.3,1)',fill:'forwards'});
+const anim=(el,from,to)=>el.animate([{transform:`translate3d(${from}px,0,0)`},{transform:`translate3d(${to}px,0,0)`}],{duration:still?0:280,easing:'cubic-bezier(.25,.9,.3,1)',fill:'forwards'});
 const lit=v=>document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
-function drop(){gh?.remove();gh=null;dir=0}
+function drop(){gh?.remove();gh=null;dir=0;const a=$('#app');if(a)a.style.willChange=''}
 function snap(v){const app=$('#app'),nav=$('#nav'),menu=nav.innerHTML,keep=[view,cur,sel,last],r=app.getBoundingClientRect(),g=document.createElement('main');
  app.removeAttribute('id');g.id='app';document.body.appendChild(g);
  view=v;cur=sel=null;navAnim='';last=v+null;render();
  [view,cur,sel,last]=keep;g.removeAttribute('id');app.id='app';nav.innerHTML=menu;
  g.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
- g.style.cssText=`position:fixed;margin:0;top:${Math.max(0,r.top+scrollY)}px;left:${r.left}px;width:${r.width}px;height:100vh;pointer-events:none;transform:translateX(100vw)`;
+ g.style.cssText=`position:fixed;margin:0;top:${Math.max(0,r.top+scrollY)}px;left:${r.left}px;width:${r.width}px;height:100vh;pointer-events:none;will-change:transform;contain:layout style paint;transform:translate3d(100vw,0,0)`;
  return g}
-function prepare(d){drop();dir=d;const j=TABS.indexOf(view)+d;const app=$('#app');app.style.transform='';app.classList.remove('in','slide-next','slide-prev');if(j>=0&&j<TABS.length)gh=snap(TABS[j])}
+function prepare(d){drop();dir=d;const j=TABS.indexOf(view)+d;const app=$('#app');app.style.transform='';app.style.willChange='transform';app.classList.remove('in','slide-next','slide-prev');if(j>=0&&j<TABS.length)gh=snap(TABS[j])}
 function settle(go,x){const app=$('#app'),w=innerWidth,to=go?-dir*w:0,j=TABS.indexOf(view)+dir;busy=true;lit(go?TABS[j]:view);
  const a=anim(app,x,to);if(gh)anim(gh,x+dir*w,to+dir*w);app.style.transform='';
  done=a.onfinish=()=>{done=a.onfinish=null;if(go){view=TABS[j];cur=sel=null;last=view+cur;navAnim='';scrollTo(0,0);syncHistory();render()}a.cancel();drop();busy=false}}
@@ -202,7 +202,11 @@ document.addEventListener('touchstart',e=>{sx=0;drag=null;dx=0;t0=Date.now();if(
 function onMove(e){if(!sx||onCal||!TABS.includes(view))return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
  if(drag===null){if(Math.abs(x)<10&&Math.abs(y)<10)return;drag=Math.abs(x)>Math.abs(y)*1.2}
  if(!drag)return;const d=x<0?1:-1;if(d!=dir)prepare(d);dx=gh?x:x/4;
- $('#app').style.transform=`translateX(${dx}px)`;if(gh)gh.style.transform=`translateX(${dx+dir*innerWidth}px)`;lit(gh&&Math.abs(dx)>70?TABS[TABS.indexOf(view)+dir]:view)}
+ const appEl=$('#app');
+ appEl.style.willChange='transform';
+ appEl.style.transform=`translate3d(${dx}px,0,0)`;
+ if(gh)gh.style.transform=`translate3d(${dx+dir*innerWidth}px,0,0)`;
+ lit(gh&&Math.abs(dx)>70?TABS[TABS.indexOf(view)+dir]:view)}
 function release(cancel){if(!sx)return;sx=0;if(drag&&dir)settle(!cancel&&!!gh&&(Math.abs(dx)>70||Math.abs(dx)>25&&Date.now()-t0<250),dx)}
 function onEnd(e){if(sx&&onCal){const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;sx=0;if(Math.abs(x)>=60&&Math.abs(x)>=Math.abs(y)*1.5){calAnim=x<0?'next':'prev';month.setMonth(month.getMonth()+(x<0?1:-1));render()}return}release()}
 document.addEventListener('click',e=>{const b=e.target.closest('nav [data-v]');if(!b||!TABS.includes(view))return;e.stopPropagation();const target=b.dataset.v,d=TABS.indexOf(target)-TABS.indexOf(view);if(!d)return;if(done){done();return}
@@ -317,4 +321,37 @@ const savePref=()=>{try{localStorage.setItem(KEY+'p',JSON.stringify(P))}catch(e)
 function applyPref(){const r=document.documentElement,ac=AC.includes(P.ac)?P.ac:'';
  if(ac){r.dataset.ac=1;r.style.setProperty('--ac',ac)}else{delete r.dataset.ac;r.style.removeProperty('--ac')}
  r.dataset.r=P.r||'round'}
-const opt=(k,list,val)=>'<div class="opts">'+list.map(([v,t])
+const opt=(k,list,val)=>'<div class="opts">'+list.map(([v,t])=>`<button data-p="${k}" data-v="${v}" class="${String(val)==v?'on':''}">${t}</button>`).join('')+'</div>';
+let armed=false;
+const prevSet=render;render=function(){prevSet();const app=$('#app');
+ if(view=='home'&&P.name&&C.length)app.querySelector('h1').insertAdjacentHTML('beforebegin',`<div class="mut">Merhaba, ${esc(P.name)}</div>`);
+ if(view!='set')return;app.querySelector('[data-a=theme]').closest('.card').remove();
+ app.querySelector('h1').insertAdjacentHTML('afterend',`<h2>Kişiselleştirme</h2><div class="card"><label>Adın<input id="pn" maxlength="20" value="${esc(P.name||'')}" placeholder="Ana ekranda selamlar"></label>
+ <span class="mut">Tema</span>${opt('theme',[['light','Açık'],['dark','Koyu'],['auto','Telefonla aynı']],document.documentElement.dataset.theme||'auto')}
+ <span class="mut">Vurgu rengi</span><div class="opts">${AC.map(c=>`<button class="sw ${(P.ac||'')==c?'on':''}" data-p="ac" data-v="${c}" style="background:${c||'var(--ink)'};border:3px solid var(--card)" aria-label="${c?'Renk':'Siyah beyaz'}"></button>`).join('')}</div>
+ <span class="mut">Köşeler</span>${opt('r',[['round','Yuvarlak'],['sharp','Köşeli']],P.r||'round')}
+ <span class="mut">Turuncu uyarı kaç saat kala çıksın?</span>${opt('warn',[['0','Otomatik'],['2','2'],['4','4'],['6','6']],P.warn||0)}</div>`);
+ const n=P.last?Math.round((day(iso(new Date()))-day(P.last))/864e5):null;
+ app.querySelector('[data-x=down]').insertAdjacentHTML('beforebegin',`<p><b>${n===null?'Henüz yedek almadın':n?'En son '+n+' gün önce yedek aldın':'Bugün yedek aldın'}</b></p>`);
+ app.querySelector('[data-x=down]').insertAdjacentHTML('afterend',' <button data-p="share">Paylaş</button>');
+ app.querySelector('#up').accept='.json,.txt';
+ app.insertAdjacentHTML('beforeend',`<h2>Yeni dönem</h2><div class="card"><p class="mut">Önce yedeği indirir, sonra tüm dersleri ve kayıtları siler.</p><button data-p="reset" style="color:var(--red)">${armed?'Emin misin? Tekrar dokun':'Dönemi sıfırla'}</button></div>`)};
+const backup=()=>JSON.stringify({courses:C,extra:X});
+function backedUp(){P.last=iso(new Date());savePref()}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-x=down]')){backedUp();render();return}
+ const b=e.target.closest('[data-p]');if(!b){armed=false;return}const k=b.dataset.p,v=b.dataset.v;
+ if(k=='share'){const f=new File([backup()],'devam-yedek-'+iso(new Date())+'.txt',{type:'text/plain'});
+  if(!navigator.canShare?.({files:[f]}))return toast('Paylaşım desteklenmiyor, yedeği indir.');
+  try{await navigator.share({files:[f]});backedUp();render()}catch(err){}return}
+ if(k=='reset'){if(!C.length)return toast('Silinecek ders yok.');
+  if(!armed){armed=true;render();return}armed=false;file('devam-yedek-'+iso(new Date())+'.json','application/json',backup());backedUp();
+  undo=JSON.stringify(C);C=[];save();render();toast('Dönem sıfırlandı',true);return}
+ if(k=='theme'){const r=document.documentElement;try{if(v=='auto'){delete r.dataset.theme;localStorage.removeItem(KEY+'t')}else{r.dataset.theme=v;localStorage.setItem(KEY+'t',v)}}catch(err){}applyTheme()}
+ else{P[k]=k=='warn'?+v:v;savePref();applyPref()}
+ render()});
+document.addEventListener('change',e=>{if(e.target.id=='pn'){P.name=e.target.value.trim();savePref()}});
+applyPref();render();
+</script>
+</body>
+</html>
