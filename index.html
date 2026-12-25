@@ -44,18 +44,23 @@ nav button{background:none}nav button.on{background:var(--ink);color:var(--card)
 #toast[hidden]{display:none}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days input{text-align:center;padding:10px 0}
 button{transition:transform .12s,background-color .2s,color .2s}button:active{transform:scale(.95)}
-.in{animation:fade .18s ease both}
-.slide-next,.slide-prev{animation:fade .18s ease both}
-.cal-next{animation:calFromRight .2s cubic-bezier(.22,1,.36,1) both}
-.cal-prev{animation:calFromLeft .2s cubic-bezier(.22,1,.36,1) both}
-.pop{animation:pop .3s ease}
-#toast{animation:up .2s ease}
-#toast.out{animation:down .2s ease forwards;pointer-events:none}
-@keyframes fade{from{opacity:.35}to{opacity:1}}
-@keyframes calFromRight{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
-@keyframes calFromLeft{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
-@keyframes down{to{opacity:0;transform:translateY(16px)}}
-@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.in>*{animation:up .35s cubic-bezier(.22,1,.36,1) both}.in>:nth-child(3){animation-delay:.04s}.in>:nth-child(n+4){animation-delay:.08s}
+.in .bar i{animation:grow .65s .12s ease both;transform-origin:left}
+.slide-next{animation:slideFromRight .28s cubic-bezier(.22,1,.36,1) both}
+.slide-prev{animation:slideFromLeft .28s cubic-bezier(.22,1,.36,1) both}
+.slide-next .bar i,.slide-prev .bar i{animation:grow .6s .1s ease both;transform-origin:left}
+.cal-next{animation:calFromRight .24s cubic-bezier(.22,1,.36,1) both}
+.cal-prev{animation:calFromLeft .24s cubic-bezier(.22,1,.36,1) both}
+.pop{animation:pop .4s ease}
+#toast{animation:up .25s ease}
+#toast.out{animation:down .25s ease forwards;pointer-events:none}
+@keyframes slideFromRight{from{opacity:0;transform:translate3d(34px,0,0)}to{opacity:1;transform:none}}
+@keyframes slideFromLeft{from{opacity:0;transform:translate3d(-34px,0,0)}to{opacity:1;transform:none}}
+@keyframes calFromRight{from{opacity:0;transform:translate3d(26px,0,0)}to{opacity:1;transform:none}}
+@keyframes calFromLeft{from{opacity:0;transform:translate3d(-26px,0,0)}to{opacity:1;transform:none}}
+@keyframes down{to{opacity:0;transform:translate3d(0,16px,0)}}
+@keyframes up{from{opacity:0;transform:translate3d(0,12px,0)}}
+@keyframes grow{from{transform:scaleX(0)}}
 @keyframes pop{50%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* cam efekti */
