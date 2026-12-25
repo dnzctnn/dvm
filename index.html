@@ -79,6 +79,10 @@ body{touch-action:pan-y}
 .item.abs em{background:var(--red);color:var(--card)}
 </style>
 <style>input,textarea,select{accent-color:var(--ac,var(--ink));caret-color:var(--ac,var(--ink))}</style>
+<style>
+.card.course{background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 4px 16px rgba(0,0,0,.07)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 90% 35%,color-mix(in srgb,var(--ac,#7c8aa5) 18%,transparent),transparent 55%),radial-gradient(circle at 0% 75%,color-mix(in srgb,var(--ac,#7c8aa5) 14%,transparent),transparent 55%)}
+</style>
 </head>
 <body>
 <main id="app"></main>
