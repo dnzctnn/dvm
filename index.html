@@ -156,9 +156,10 @@ function render(){const c=get(cur),today=iso(new Date()),wd=new Date().getDay();
  const app=$('#app');
  app.innerHTML=h;
  app.classList.remove('in','slide-next','slide-prev');
- if(navAnim){requestAnimationFrame(()=>app.classList.add('slide-'+navAnim));navAnim=''}
- else if(last!=view+cur){requestAnimationFrame(()=>app.classList.add('in'))}
+ const animClass = navAnim ? 'slide-'+navAnim : (last!=view+cur ? 'in' : '');
+ navAnim='';
  last=view+cur;
+ if(animClass){requestAnimationFrame(()=>app.classList.add(animClass))}
  if(pop){$('.cal [data-v="'+pop+'"]')?.classList.add('pop');pop=null}
  $('#nav').innerHTML=[['home','Dersler'],['cal','Takvim'],['set','Ayarlar']].map(([v,n])=>`<button data-a="tab" data-v="${v}" class="${view==v?'on':''}">${n}</button>`).join('')}
 function mark(c,d,n){pop=d;undo=JSON.stringify(C);if(n)c.abs[d]=n;else delete c.abs[d];save();toast(n?c.name+': '+n+' saat işlendi':'İşaret kaldırıldı',true)}
