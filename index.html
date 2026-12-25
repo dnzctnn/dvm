@@ -31,8 +31,8 @@ label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
 .course b{font-size:21px;font-weight:800}
 .big{font-size:30px;font-weight:800}
 .bar{height:6px;border-radius:9px;background:var(--line);margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px}
-.cal button{padding:0;aspect-ratio:1;background:none;position:relative;border-radius:50%}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px;contain:layout style}
+.cal button{padding:0;aspect-ratio:1;background:none;position:relative;border-radius:50%;contain:layout style}
 .cal .abs{background:var(--red);color:var(--card)}
 .cal .now{box-shadow:inset 0 0 0 2px var(--ink)}
 .cal .ev::after{content:"";position:absolute;bottom:4px;left:calc(50% - 3px);width:6px;height:6px;border-radius:9px;background:currentColor}
@@ -43,24 +43,19 @@ nav button{background:none}nav button.on{background:var(--ink);color:var(--card)
 #toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:428px;margin:auto;background:var(--ink);color:var(--card);border-radius:18px;padding:10px 10px 10px 16px;z-index:20}
 #toast[hidden]{display:none}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days input{text-align:center;padding:10px 0}
-button{transition:transform .12s,background-color .25s,color .25s}button:active{transform:scale(.95)}
-.in>*{animation:up .28s cubic-bezier(.22,1,.36,1) both}.in>:nth-child(3){animation-delay:.03s}.in>:nth-child(n+4){animation-delay:.06s}
-.in .bar i{animation:grow .5s .08s ease both;transform-origin:left}
-.slide-next{animation:slideFromRight .24s cubic-bezier(.22,1,.36,1) both}
-.slide-prev{animation:slideFromLeft .24s cubic-bezier(.22,1,.36,1) both}
-.slide-next .bar i,.slide-prev .bar i{animation:grow .5s .08s ease both;transform-origin:left}
-.cal-next{animation:calFromRight .22s cubic-bezier(.22,1,.36,1) both}
-.cal-prev{animation:calFromLeft .22s cubic-bezier(.22,1,.36,1) both}
-.pop{animation:pop .35s ease}
-#toast{animation:up .25s ease}
-#toast.out{animation:down .25s ease forwards;pointer-events:none}
-@keyframes slideFromRight{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
-@keyframes slideFromLeft{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-@keyframes calFromRight{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-@keyframes calFromLeft{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+button{transition:transform .12s,background-color .2s,color .2s}button:active{transform:scale(.95)}
+.in{animation:fade .18s ease both}
+.slide-next,.slide-prev{animation:fade .18s ease both}
+.cal-next{animation:calFromRight .2s cubic-bezier(.22,1,.36,1) both}
+.cal-prev{animation:calFromLeft .2s cubic-bezier(.22,1,.36,1) both}
+.pop{animation:pop .3s ease}
+#toast{animation:up .2s ease}
+#toast.out{animation:down .2s ease forwards;pointer-events:none}
+@keyframes fade{from{opacity:.35}to{opacity:1}}
+@keyframes calFromRight{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes calFromLeft{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
 @keyframes down{to{opacity:0;transform:translateY(16px)}}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}
-@keyframes grow{from{transform:scaleX(0)}}
 @keyframes pop{50%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* cam efekti */
@@ -156,8 +151,8 @@ function render(){const c=get(cur),today=iso(new Date()),wd=new Date().getDay();
  const app=$('#app');
  app.innerHTML=h;
  app.classList.remove('in','slide-next','slide-prev');
- if(navAnim){void app.offsetWidth;app.classList.add('slide-'+navAnim);navAnim=''}
- else if(last!=view+cur){void app.offsetWidth;app.classList.add('in')}
+ if(navAnim){requestAnimationFrame(()=>app.classList.add('slide-'+navAnim));navAnim=''}
+ else if(last!=view+cur){requestAnimationFrame(()=>app.classList.add('in'))}
  last=view+cur;
  if(pop){$('.cal [data-v="'+pop+'"]')?.classList.add('pop');pop=null}
  $('#nav').innerHTML=[['home','Dersler'],['cal','Takvim'],['set','Ayarlar']].map(([v,n])=>`<button data-a="tab" data-v="${v}" class="${view==v?'on':''}">${n}</button>`).join('')}
@@ -211,13 +206,12 @@ function onMove(e){if(!sx||onCal||!TABS.includes(view))return;const x=e.touches[
 function release(cancel){if(!sx)return;sx=0;if(drag&&dir)settle(!cancel&&!!gh&&(Math.abs(dx)>70||Math.abs(dx)>25&&Date.now()-t0<250),dx)}
 function onEnd(e){if(sx&&onCal){const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;sx=0;if(Math.abs(x)>=60&&Math.abs(x)>=Math.abs(y)*1.5){calAnim=x<0?'next':'prev';month.setMonth(month.getMonth()+(x<0?1:-1));render()}return}release()}
 document.addEventListener('click',e=>{const b=e.target.closest('nav [data-v]');if(!b||!TABS.includes(view))return;e.stopPropagation();const target=b.dataset.v,d=TABS.indexOf(target)-TABS.indexOf(view);if(!d)return;if(done){done();return}
- const app=$('#app');
  navAnim=d>0?'next':'prev';
  view=target;cur=sel=null;
  lit(target);
  scrollTo(0,0);
  syncHistory();
- requestAnimationFrame(()=>render())},true);
+ render()},true);
 try{const t=localStorage.getItem(KEY+'t');if(t)document.documentElement.dataset.theme=t}catch(e){}
 applyTheme();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
@@ -269,7 +263,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 .ring span{position:relative}
 .course .bar{display:none}
 body.sheet{background:#55555c}
-body.sheet main{background:var(--bg);margin-top:36px;border-radius:32px 32px 0 0;min-height:100vh;animation:sheet .35s cubic-bezier(.22,1,.36,1) both!important}
+body.sheet main{background:var(--bg);margin-top:36px;border-radius:32px 32px 0 0;min-height:100vh;animation:sheet .3s cubic-bezier(.22,1,.36,1) both!important}
 body.sheet main::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:-8px auto 14px}
 body.sheet main>*{animation:none!important}
 body.sheet nav{display:none}
@@ -323,37 +317,4 @@ const savePref=()=>{try{localStorage.setItem(KEY+'p',JSON.stringify(P))}catch(e)
 function applyPref(){const r=document.documentElement,ac=AC.includes(P.ac)?P.ac:'';
  if(ac){r.dataset.ac=1;r.style.setProperty('--ac',ac)}else{delete r.dataset.ac;r.style.removeProperty('--ac')}
  r.dataset.r=P.r||'round'}
-const opt=(k,list,val)=>'<div class="opts">'+list.map(([v,t])=>`<button data-p="${k}" data-v="${v}" class="${String(val)==v?'on':''}">${t}</button>`).join('')+'</div>';
-let armed=false;
-const prevSet=render;render=function(){prevSet();const app=$('#app');
- if(view=='home'&&P.name&&C.length)app.querySelector('h1').insertAdjacentHTML('beforebegin',`<div class="mut">Merhaba, ${esc(P.name)}</div>`);
- if(view!='set')return;app.querySelector('[data-a=theme]').closest('.card').remove();
- app.querySelector('h1').insertAdjacentHTML('afterend',`<h2>Kişiselleştirme</h2><div class="card"><label>Adın<input id="pn" maxlength="20" value="${esc(P.name||'')}" placeholder="Ana ekranda selamlar"></label>
- <span class="mut">Tema</span>${opt('theme',[['light','Açık'],['dark','Koyu'],['auto','Telefonla aynı']],document.documentElement.dataset.theme||'auto')}
- <span class="mut">Vurgu rengi</span><div class="opts">${AC.map(c=>`<button class="sw ${(P.ac||'')==c?'on':''}" data-p="ac" data-v="${c}" style="background:${c||'var(--ink)'};border:3px solid var(--card)" aria-label="${c?'Renk':'Siyah beyaz'}"></button>`).join('')}</div>
- <span class="mut">Köşeler</span>${opt('r',[['round','Yuvarlak'],['sharp','Köşeli']],P.r||'round')}
- <span class="mut">Turuncu uyarı kaç saat kala çıksın?</span>${opt('warn',[['0','Otomatik'],['2','2'],['4','4'],['6','6']],P.warn||0)}</div>`);
- const n=P.last?Math.round((day(iso(new Date()))-day(P.last))/864e5):null;
- app.querySelector('[data-x=down]').insertAdjacentHTML('beforebegin',`<p><b>${n===null?'Henüz yedek almadın':n?'En son '+n+' gün önce yedek aldın':'Bugün yedek aldın'}</b></p>`);
- app.querySelector('[data-x=down]').insertAdjacentHTML('afterend',' <button data-p="share">Paylaş</button>');
- app.querySelector('#up').accept='.json,.txt';
- app.insertAdjacentHTML('beforeend',`<h2>Yeni dönem</h2><div class="card"><p class="mut">Önce yedeği indirir, sonra tüm dersleri ve kayıtları siler.</p><button data-p="reset" style="color:var(--red)">${armed?'Emin misin? Tekrar dokun':'Dönemi sıfırla'}</button></div>`)};
-const backup=()=>JSON.stringify({courses:C,extra:X});
-function backedUp(){P.last=iso(new Date());savePref()}
-document.addEventListener('click',async e=>{
- if(e.target.closest('[data-x=down]')){backedUp();render();return}
- const b=e.target.closest('[data-p]');if(!b){armed=false;return}const k=b.dataset.p,v=b.dataset.v;
- if(k=='share'){const f=new File([backup()],'devam-yedek-'+iso(new Date())+'.txt',{type:'text/plain'});
-  if(!navigator.canShare?.({files:[f]}))return toast('Paylaşım desteklenmiyor, yedeği indir.');
-  try{await navigator.share({files:[f]});backedUp();render()}catch(err){}return}
- if(k=='reset'){if(!C.length)return toast('Silinecek ders yok.');
-  if(!armed){armed=true;render();return}armed=false;file('devam-yedek-'+iso(new Date())+'.json','application/json',backup());backedUp();
-  undo=JSON.stringify(C);C=[];save();render();toast('Dönem sıfırlandı',true);return}
- if(k=='theme'){const r=document.documentElement;try{if(v=='auto'){delete r.dataset.theme;localStorage.removeItem(KEY+'t')}else{r.dataset.theme=v;localStorage.setItem(KEY+'t',v)}}catch(err){}applyTheme()}
- else{P[k]=k=='warn'?+v:v;savePref();applyPref()}
- render()});
-document.addEventListener('change',e=>{if(e.target.id=='pn'){P.name=e.target.value.trim();savePref()}});
-applyPref();render();
-</script>
-</body>
-</html>
+const opt=(k,list,val)=>'<div class="opts">'+list.map(([v,t])
