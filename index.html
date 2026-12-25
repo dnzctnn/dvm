@@ -31,8 +31,8 @@ label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
 .course b{font-size:21px;font-weight:800}
 .big{font-size:30px;font-weight:800}
 .bar{height:6px;border-radius:9px;background:var(--line);margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px;contain:layout style}
-.cal button{padding:0;aspect-ratio:1;background:none;position:relative;border-radius:50%;contain:layout style}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px}
+.cal button{padding:0;aspect-ratio:1;background:none;position:relative;border-radius:50%}
 .cal .abs{background:var(--red);color:var(--card)}
 .cal .now{box-shadow:inset 0 0 0 2px var(--ink)}
 .cal .ev::after{content:"";position:absolute;bottom:4px;left:calc(50% - 3px);width:6px;height:6px;border-radius:9px;background:currentColor}
@@ -43,7 +43,7 @@ nav button{background:none}nav button.on{background:var(--ink);color:var(--card)
 #toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:428px;margin:auto;background:var(--ink);color:var(--card);border-radius:18px;padding:10px 10px 10px 16px;z-index:20}
 #toast[hidden]{display:none}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days input{text-align:center;padding:10px 0}
-button{transition:transform .12s,background-color .2s,color .2s}button:active{transform:scale(.95)}
+button{transition:transform .12s,background-color .25s,color .25s}button:active{transform:scale(.95)}
 .in>*{animation:up .35s cubic-bezier(.22,1,.36,1) both}.in>:nth-child(3){animation-delay:.04s}.in>:nth-child(n+4){animation-delay:.08s}
 .in .bar i{animation:grow .65s .12s ease both;transform-origin:left}
 .slide-next{animation:slideFromRight .28s cubic-bezier(.22,1,.36,1) both}
@@ -54,12 +54,12 @@ button{transition:transform .12s,background-color .2s,color .2s}button:active{tr
 .pop{animation:pop .4s ease}
 #toast{animation:up .25s ease}
 #toast.out{animation:down .25s ease forwards;pointer-events:none}
-@keyframes slideFromRight{from{opacity:0;transform:translate3d(34px,0,0)}to{opacity:1;transform:none}}
-@keyframes slideFromLeft{from{opacity:0;transform:translate3d(-34px,0,0)}to{opacity:1;transform:none}}
-@keyframes calFromRight{from{opacity:0;transform:translate3d(26px,0,0)}to{opacity:1;transform:none}}
-@keyframes calFromLeft{from{opacity:0;transform:translate3d(-26px,0,0)}to{opacity:1;transform:none}}
-@keyframes down{to{opacity:0;transform:translate3d(0,16px,0)}}
-@keyframes up{from{opacity:0;transform:translate3d(0,12px,0)}}
+@keyframes slideFromRight{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes slideFromLeft{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes calFromRight{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes calFromLeft{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes down{to{opacity:0;transform:translateY(16px)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes pop{50%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -80,8 +80,21 @@ body{touch-action:pan-y}
 </style>
 <style>input,textarea,select{accent-color:var(--ac,var(--ink));caret-color:var(--ac,var(--ink))}</style>
 <style>
-.card.course{background:linear-gradient(160deg,color-mix(in srgb,var(--card) 86%,transparent),color-mix(in srgb,var(--card) 70%,transparent));border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 4px 14px rgba(0,0,0,.06)}
+.card.course{background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 4px 16px rgba(0,0,0,.07)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 90% 35%,color-mix(in srgb,var(--ac,#7c8aa5) 18%,transparent),transparent 55%),radial-gradient(circle at 0% 75%,color-mix(in srgb,var(--ac,#7c8aa5) 14%,transparent),transparent 55%)}
+</style>
+<style>
+/* sade görünüm */
+.card{background:color-mix(in srgb,var(--card) 68%,transparent);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);border-radius:20px}
+.card.course{display:grid;grid-template-columns:1fr auto;align-content:center;column-gap:14px;row-gap:2px;padding:16px 18px;border-radius:20px;box-shadow:none}
+.course .row{display:contents}
+.course .row>b{grid-column:1;grid-row:1;align-self:end;font-size:16px;line-height:1.3}
+.course .ring{grid-column:2;grid-row:1/span 2;align-self:center;width:52px;height:52px;font-size:12px}
+.course .ring::before{inset:4px}
+.course>.mut{grid-column:1;grid-row:2;align-self:start;font-size:12px}
+.card.row>b[style]{font-size:12px;border-radius:99px;padding:6px 12px;background:color-mix(in srgb,var(--red) 16%,transparent)}
+main h1{font-size:28px}
+main h2{font-size:13px;color:var(--mut);margin:22px 4px 8px}
 </style>
 </head>
 <body>
@@ -126,7 +139,7 @@ function hideToast(){const t=$('#toast');clearTimeout(tm);t.classList.add('out')
 const get=i=>C.find(c=>c.id===i),used=c=>Object.values(c.abs).reduce((a,b)=>a+b,0);
 function status(c){const left=c.limit-used(c),mx=Math.max(0,...Object.values(c.slots));
  if(left<0)return['Sınır '+(-left)+' saat aşıldı','var(--red)'];
- if(left==0)return['Devamsızlık hakkın doldu','var(--red)'];
+ if(left==0)return['Hakkın doldu','var(--red)'];
  if(left<=(+P.warn||mx))return['Sınıra yaklaştın ('+left+' saat kaldı)','var(--amb)'];
  return[left+' saat hakkın kaldı','var(--mut)']}
 function bar(c){const[t,col]=status(c);return `<div class="bar"><i style="width:${Math.min(100,used(c)/c.limit*100)}%;${col!='var(--mut)'?'background:'+col:''}"></i></div><div class="mut" style="color:${col}">${t}</div>`}
@@ -156,10 +169,9 @@ function render(){const c=get(cur),today=iso(new Date()),wd=new Date().getDay();
  const app=$('#app');
  app.innerHTML=h;
  app.classList.remove('in','slide-next','slide-prev');
- const animClass = navAnim ? 'slide-'+navAnim : (last!=view+cur ? 'in' : '');
- navAnim='';
+ if(navAnim){void app.offsetWidth;app.classList.add('slide-'+navAnim);navAnim=''}
+ else if(last!=view+cur){void app.offsetWidth;app.classList.add('in')}
  last=view+cur;
- if(animClass){requestAnimationFrame(()=>app.classList.add(animClass))}
  if(pop){$('.cal [data-v="'+pop+'"]')?.classList.add('pop');pop=null}
  $('#nav').innerHTML=[['home','Dersler'],['cal','Takvim'],['set','Ayarlar']].map(([v,n])=>`<button data-a="tab" data-v="${v}" class="${view==v?'on':''}">${n}</button>`).join('')}
 function mark(c,d,n){pop=d;undo=JSON.stringify(C);if(n)c.abs[d]=n;else delete c.abs[d];save();toast(n?c.name+': '+n+' saat işlendi':'İşaret kaldırıldı',true)}
@@ -187,17 +199,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  render()});
 let sx=0,sy=0,dx=0,drag=null,onCal=false,busy=false,gh=null,dir=0,t0=0,done=null;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const anim=(el,from,to)=>el.animate([{transform:`translate3d(${from}px,0,0)`},{transform:`translate3d(${to}px,0,0)`}],{duration:still?0:280,easing:'cubic-bezier(.25,.9,.3,1)',fill:'forwards'});
+const anim=(el,from,to)=>el.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],{duration:still?0:320,easing:'cubic-bezier(.25,.9,.3,1)',fill:'forwards'});
 const lit=v=>document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
-function drop(){gh?.remove();gh=null;dir=0;const a=$('#app');if(a)a.style.willChange=''}
+function drop(){gh?.remove();gh=null;dir=0}
 function snap(v){const app=$('#app'),nav=$('#nav'),menu=nav.innerHTML,keep=[view,cur,sel,last],r=app.getBoundingClientRect(),g=document.createElement('main');
  app.removeAttribute('id');g.id='app';document.body.appendChild(g);
  view=v;cur=sel=null;navAnim='';last=v+null;render();
  [view,cur,sel,last]=keep;g.removeAttribute('id');app.id='app';nav.innerHTML=menu;
  g.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
- g.style.cssText=`position:fixed;margin:0;top:${Math.max(0,r.top+scrollY)}px;left:${r.left}px;width:${r.width}px;height:100vh;pointer-events:none;will-change:transform;contain:layout style paint;transform:translate3d(100vw,0,0)`;
+ g.style.cssText=`position:fixed;margin:0;top:${Math.max(0,r.top+scrollY)}px;left:${r.left}px;width:${r.width}px;height:100vh;pointer-events:none;transform:translateX(100vw)`;
  return g}
-function prepare(d){drop();dir=d;const j=TABS.indexOf(view)+d;const app=$('#app');app.style.transform='';app.style.willChange='transform';app.classList.remove('in','slide-next','slide-prev');if(j>=0&&j<TABS.length)gh=snap(TABS[j])}
+function prepare(d){drop();dir=d;const j=TABS.indexOf(view)+d;const app=$('#app');app.style.transform='';app.classList.remove('in','slide-next','slide-prev');if(j>=0&&j<TABS.length)gh=snap(TABS[j])}
 function settle(go,x){const app=$('#app'),w=innerWidth,to=go?-dir*w:0,j=TABS.indexOf(view)+dir;busy=true;lit(go?TABS[j]:view);
  const a=anim(app,x,to);if(gh)anim(gh,x+dir*w,to+dir*w);app.style.transform='';
  done=a.onfinish=()=>{done=a.onfinish=null;if(go){view=TABS[j];cur=sel=null;last=view+cur;navAnim='';scrollTo(0,0);syncHistory();render()}a.cancel();drop();busy=false}}
@@ -208,20 +220,13 @@ document.addEventListener('touchstart',e=>{sx=0;drag=null;dx=0;t0=Date.now();if(
 function onMove(e){if(!sx||onCal||!TABS.includes(view))return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
  if(drag===null){if(Math.abs(x)<10&&Math.abs(y)<10)return;drag=Math.abs(x)>Math.abs(y)*1.2}
  if(!drag)return;const d=x<0?1:-1;if(d!=dir)prepare(d);dx=gh?x:x/4;
- const appEl=$('#app');
- appEl.style.willChange='transform';
- appEl.style.transform=`translate3d(${dx}px,0,0)`;
- if(gh)gh.style.transform=`translate3d(${dx+dir*innerWidth}px,0,0)`;
- lit(gh&&Math.abs(dx)>70?TABS[TABS.indexOf(view)+dir]:view)}
+ $('#app').style.transform=`translateX(${dx}px)`;if(gh)gh.style.transform=`translateX(${dx+dir*innerWidth}px)`;lit(gh&&Math.abs(dx)>70?TABS[TABS.indexOf(view)+dir]:view)}
 function release(cancel){if(!sx)return;sx=0;if(drag&&dir)settle(!cancel&&!!gh&&(Math.abs(dx)>70||Math.abs(dx)>25&&Date.now()-t0<250),dx)}
 function onEnd(e){if(sx&&onCal){const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;sx=0;if(Math.abs(x)>=60&&Math.abs(x)>=Math.abs(y)*1.5){calAnim=x<0?'next':'prev';month.setMonth(month.getMonth()+(x<0?1:-1));render()}return}release()}
-document.addEventListener('click',e=>{const b=e.target.closest('nav [data-v]');if(!b||!TABS.includes(view))return;e.stopPropagation();const target=b.dataset.v,d=TABS.indexOf(target)-TABS.indexOf(view);if(!d)return;if(done){done();return}
- navAnim=d>0?'next':'prev';
- view=target;cur=sel=null;
- lit(target);
- scrollTo(0,0);
- syncHistory();
- render()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('nav [data-v]');if(!b||!TABS.includes(view))return;e.stopPropagation();const d=TABS.indexOf(b.dataset.v)-TABS.indexOf(view);if(!d)return;if(done){done();document.querySelector('nav [data-v="'+b.dataset.v+'"]').click();return}
+ prepare(Math.sign(d));if(Math.abs(d)>1){drop();dir=Math.sign(d);gh=snap(b.dataset.v)}
+ const j=b.dataset.v,app=$('#app'),w=innerWidth;busy=true;lit(j);const a=anim(app,0,-dir*w);anim(gh,dir*w,0);
+ done=a.onfinish=()=>{done=a.onfinish=null;view=j;cur=sel=null;last=view+cur;navAnim='';scrollTo(0,0);syncHistory();render();a.cancel();drop();busy=false}},true);
 try{const t=localStorage.getItem(KEY+'t');if(t)document.documentElement.dataset.theme=t}catch(e){}
 applyTheme();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
@@ -273,7 +278,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 .ring span{position:relative}
 .course .bar{display:none}
 body.sheet{background:#55555c}
-body.sheet main{background:var(--bg);margin-top:36px;border-radius:32px 32px 0 0;min-height:100vh;animation:sheet .3s cubic-bezier(.22,1,.36,1) both!important}
+body.sheet main{background:var(--bg);margin-top:36px;border-radius:32px 32px 0 0;min-height:100vh;animation:sheet .35s cubic-bezier(.22,1,.36,1) both!important}
 body.sheet main::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:-8px auto 14px}
 body.sheet main>*{animation:none!important}
 body.sheet nav{display:none}
